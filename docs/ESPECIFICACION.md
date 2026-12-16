@@ -45,15 +45,24 @@ Todos se consultan del lado del servidor (no desde el navegador, por CORS).
 - Las promos incluyen de tarjeta ("Tarjeta Carrefour 15%") → **ignorar las de tarjeta/banco**,
   quedarse solo con las de cantidad (3x2, 2do al 50/70/80%, etc.). También hay pistas en
   `productClusters`.
-- PENDIENTE: confirmar que el precio corresponda a la sucursal Tandil (VTEX usa sales channel
-  `sc=` y/o región por código postal 7000). Si difiere, configurar la sucursal.
+- ✅ Sucursal Tandil (16/12/2026): el catálogo general trae precios de la web, que **difieren** de
+  Tandil. Para Tandil se simula un carrito con el vendedor `carrefourar0057` ("Maxi Tandil"):
+  `POST /api/checkout/pub/orderForms/simulation?sc=1` con `postalCode: 7000`. Se usa `price`
+  (1 unidad, con descuento directo) y `listPrice`; **no** `sellingPrice`, porque al pedir todo en un
+  carrito puede incluir promos combinadas entre productos.
+- Promos por cantidad: el nombre interno trae `-Reg-<cantidad>-<% de la última unidad>-`.
+  Las que dicen "Mi Crf" son del programa Mi Carrefour y se muestran aclarándolo.
 
 ### Cooperativa Obrera (La Coope en Casa) — www.lacoopeencasa.coop ✅
-- La web llama a `https://api.lacoopeencasa.coop/api/articulos/pagina_busqueda` (revisar método y
-  cuerpo de la petición en las herramientas de desarrollador del navegador).
-- Por defecto devuelve precios de **Bahía Blanca**. PENDIENTE: configurar la sucursal/localidad
-  de **Tandil** (sucursal en Av. Balbín 1225). En la analítica de la web aparece `local_view=840`
-  para Bahía Blanca: buscar el id que corresponde a Tandil.
+- `POST https://api.lacoopeencasa.coop/api/articulos/pagina_busqueda` (cuerpo JSON con
+  `filtros.termino`, `orden: 0`).
+- Por defecto devuelve **Bahía Blanca** (local 840). ✅ Para Tandil: con la cookie de sesión de
+  invitado, `PUT /api/cliente/local` con
+  `{"id_local":"149","localidad_cliente":"326","punto_retiro":"149","modo_entrega":"2"}`.
+- No informa código de barras: se empareja con los otros súper por nombre + tamaño (más estricto,
+  puede quedar algún producto sin juntar).
+- Promos: `precio_anterior` (precio regular) y `cantidad_promo` > 1 con `precio_promo` (precio c/u
+  llevando esa cantidad).
 - Muestra precio, "precio regular" (cuando hay oferta) y precio por kg.
 
 ### Golopolis — golopolis.com.ar/app/ ✅
@@ -61,7 +70,9 @@ Todos se consultan del lado del servidor (no desde el navegador, por CORS).
 - Ya muestra la sucursal Tandil. El HTML trae los productos (nombre y precio "$5,468.32";
   formato con coma de miles y punto decimal) y también datos JSON embebidos.
 - Es más bien almacén/mayorista: bebidas, golosinas, almacén, limpieza, perfumería.
-  Casi no tiene frescos.
+  Casi no tiene frescos. **Decisión del dueño (16/12/2026): se incluye igual**, porque suele tener
+  baratas otras cosas.
+- El nombre de la foto suele traer el código de barras (779…): se usa para juntar productos.
 
 ## Reglas de negocio
 

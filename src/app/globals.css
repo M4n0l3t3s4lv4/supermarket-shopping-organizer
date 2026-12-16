@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #ecfdf3;
+  --color-brand-100: #d1fadf;
+  --color-brand-500: #12a150;
+  --color-brand-600: #0b8a42;
+  --color-brand-700: #087035;
+  --color-monarca: #e4002b;
+  --color-carrefour: #1e4b9c;
+  --color-coope: #00843d;
+  --color-golopolis: #ea7a00;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #f4f6f5;
+  color: #17211b;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Espacio para la barra de abajo en celulares con "notch". */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
