@@ -8,8 +8,9 @@ const str = (v: unknown, max = 300) => (typeof v === "string" ? v.slice(0, max) 
 const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : null);
 
 export async function GET(request: NextRequest) {
-  if (!currentUser(request)) return unauthorized();
-  return Response.json({ items: await getList() });
+  const user = currentUser(request);
+  if (!user) return unauthorized();
+  return Response.json({ items: await getList(user.list) });
 }
 
 export async function POST(request: NextRequest) {
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
   }
   await addItem(
+    user.list,
     {
       store: b.store,
       productId,
@@ -37,16 +39,17 @@ export async function POST(request: NextRequest) {
       promoUnitPrice: num(b.promoUnitPrice),
       qty,
     },
-    user,
+    user.name,
   );
-  return Response.json({ items: await getList() });
+  return Response.json({ items: await getList(user.list) });
 }
 
 /** Vaciar la lista de un súper: DELETE /api/list?store=coope (&soloTachados=1) */
 export async function DELETE(request: NextRequest) {
-  if (!currentUser(request)) return unauthorized();
+  const user = currentUser(request);
+  if (!user) return unauthorized();
   const store = request.nextUrl.searchParams.get("store");
   if (!isStore(store)) return Response.json({ error: "Súper inválido" }, { status: 400 });
-  await clearStore(store, request.nextUrl.searchParams.get("soloTachados") === "1");
-  return Response.json({ items: await getList() });
+  await clearStore(user.list, store, request.nextUrl.searchParams.get("soloTachados") === "1");
+  return Response.json({ items: await getList(user.list) });
 }

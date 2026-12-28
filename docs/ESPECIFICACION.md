@@ -16,10 +16,13 @@ Más adelante se pueden sumar funciones; la v1 solo compara precios y arma lista
 
 ## Usuarios y acceso
 
-- Solo dos usuarios. Login simple (usuario + contraseña) definido por variables de entorno.
+- Login simple (usuario + contraseña) definido por la variable de entorno `APP_USERS`.
+- Varias listas separadas (pedido del dueño, 28/12/2026): cada usuario pertenece a una lista
+  (`usuario:clave:lista`; sin lista → "principal"). Los de la misma lista la comparten; nadie ve la
+  de otro. Al actualizar, la lista existente pasó automáticamente a "principal".
 - Se usa desde la compu y desde el celular. Debe verse muy bien en celular.
 - Instalable como app en el celular (PWA: manifest + íconos).
-- La lista es compartida: lo que agrega uno lo ve el otro (refresco periódico alcanza).
+- La lista se comparte entre los usuarios de la misma lista (refresco periódico alcanza).
 
 ## Costo
 

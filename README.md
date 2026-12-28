@@ -12,7 +12,7 @@ La especificación completa está en [docs/ESPECIFICACION.md](docs/ESPECIFICACIO
   de cada uno, el precio por kg o litro, los descuentos y las promos por cantidad ("2da unidad al 70%",
   "Llevando 2"). Nunca muestra promos de tarjetas o bancos. Marca cuál es el más barato.
 - **Mi lista**: una pestaña por súper, con cantidades, casilla para tachar y total estimado.
-  Es compartida: lo que agrega uno lo ve el otro (se actualiza sola cada 10 segundos).
+  Es compartida entre los usuarios de la misma lista (se actualiza sola cada 10 segundos); se pueden tener varias listas separadas.
 
 ## Probarla en tu compu
 
@@ -43,6 +43,20 @@ Para probar solo el buscador desde la terminal: `npx tsx scripts/probar-busqueda
 
 | Nombre | Para qué |
 | --- | --- |
-| `APP_USERS` | Usuarios y contraseñas: `usuario1:clave1,usuario2:clave2` |
+| `APP_USERS` | Usuarios y contraseñas: `usuario1:clave1,usuario2:clave2,usuario3:clave3:lista` (ver abajo) |
 | `AUTH_SECRET` | Texto largo al azar para firmar la sesión |
 | `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | Base de datos publicada (Turso, plan gratis). En la compu se pueden dejar vacías |
+
+## Usuarios y listas
+
+Cada usuario se escribe como `usuario:contraseña` o `usuario:contraseña:lista`, separados por coma.
+
+- Los que **no** ponen lista comparten la lista **principal**.
+- Los que ponen el **mismo nombre de lista** la comparten entre ellos.
+- Cada lista es independiente: nadie ve ni modifica la lista de otro.
+
+Ejemplo: `manu:clave1,sofi:clave2,mama:clave3:mama,papa:clave4:mama` → Manu y Sofi comparten
+la principal; mamá y papá comparten la lista "mama".
+
+Para agregar, cambiar o sacar usuarios: en Vercel, **Settings → Environment Variables → APP_USERS**,
+editar, guardar y volver a publicar (**Deployments → ⋯ → Redeploy**).

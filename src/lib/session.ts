@@ -1,9 +1,16 @@
 import type { NextRequest } from "next/server";
-import { readSessionToken, SESSION_COOKIE } from "./auth";
+import { listOf, readSessionToken, SESSION_COOKIE } from "./auth";
 
-/** Usuario de la sesión, o null. */
-export function currentUser(request: NextRequest): string | null {
-  return readSessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+export interface SessionUser {
+  name: string;
+  /** La lista que ve y modifica este usuario. */
+  list: string;
+}
+
+/** Usuario de la sesión (con su lista), o null. */
+export function currentUser(request: NextRequest): SessionUser | null {
+  const name = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value);
+  return name ? { name, list: listOf(name) } : null;
 }
 
 export const unauthorized = () =>

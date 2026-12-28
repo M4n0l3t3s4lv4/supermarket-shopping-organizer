@@ -3,7 +3,8 @@ import { deleteItem, getList, updateItem } from "@/lib/db";
 import { currentUser, unauthorized } from "@/lib/session";
 
 export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/list/[id]">) {
-  if (!currentUser(request)) return unauthorized();
+  const user = currentUser(request);
+  if (!user) return unauthorized();
   const id = Number((await ctx.params).id);
   const b = await request.json().catch(() => null);
   if (!Number.isInteger(id) || !b) return Response.json({ error: "Datos inválidos" }, { status: 400 });
@@ -12,14 +13,15 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/list/[
     return Response.json({ error: "Cantidad inválida" }, { status: 400 });
   }
   const checked = typeof b.checked === "boolean" ? b.checked : undefined;
-  await updateItem(id, { qty, checked });
-  return Response.json({ items: await getList() });
+  await updateItem(user.list, id, { qty, checked });
+  return Response.json({ items: await getList(user.list) });
 }
 
 export async function DELETE(request: NextRequest, ctx: RouteContext<"/api/list/[id]">) {
-  if (!currentUser(request)) return unauthorized();
+  const user = currentUser(request);
+  if (!user) return unauthorized();
   const id = Number((await ctx.params).id);
   if (!Number.isInteger(id)) return Response.json({ error: "Datos inválidos" }, { status: 400 });
-  await deleteItem(id);
-  return Response.json({ items: await getList() });
+  await deleteItem(user.list, id);
+  return Response.json({ items: await getList(user.list) });
 }

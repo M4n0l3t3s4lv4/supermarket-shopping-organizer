@@ -1,5 +1,8 @@
-// Login simple para dos personas. Usuarios y contraseñas salen de la variable
-// de entorno APP_USERS ("manu:clave1,novia:clave2"); nunca se guardan en el código.
+// Login simple. Usuarios y contraseñas salen de la variable de entorno APP_USERS;
+// nunca se guardan en el código. Formato: usuario:clave o usuario:clave:lista,
+// separados por coma. Ej: "manu:clave1,sofi:clave2,mama:clave3:mama".
+// Los que no dicen lista comparten la lista "principal"; los que ponen el mismo
+// nombre de lista la comparten entre ellos.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -12,13 +15,28 @@ function secret(): string {
   return s;
 }
 
-function users(): Map<string, string> {
-  const map = new Map<string, string>();
-  for (const pair of (process.env.APP_USERS ?? "").split(",")) {
-    const i = pair.indexOf(":");
-    if (i > 0) map.set(pair.slice(0, i).trim().toLowerCase(), pair.slice(i + 1).trim());
+export const DEFAULT_LIST = "principal";
+
+interface UserConfig {
+  password: string;
+  list: string;
+}
+
+function users(): Map<string, UserConfig> {
+  const map = new Map<string, UserConfig>();
+  for (const entry of (process.env.APP_USERS ?? "").split(",")) {
+    const parts = entry.split(":").map((x) => x.trim());
+    if (parts.length < 2 || !parts[0] || !parts[1]) continue;
+    const name = parts[0].toLowerCase();
+    const list = parts.length >= 3 && parts[2] ? parts[2].toLowerCase() : DEFAULT_LIST;
+    map.set(name, { password: parts[1], list });
   }
   return map;
+}
+
+/** Nombre de la lista que usa este usuario. */
+export function listOf(user: string): string {
+  return users().get(user)?.list ?? DEFAULT_LIST;
 }
 
 const sign = (data: string) => createHmac("sha256", secret()).update(data).digest("base64url");
@@ -31,7 +49,7 @@ function safeEqual(a: string, b: string): boolean {
 
 export function checkPassword(user: string, password: string): string | null {
   const name = user.trim().toLowerCase();
-  const expected = users().get(name);
+  const expected = users().get(name)?.password;
   if (!expected || !safeEqual(expected, password)) return null;
   return name;
 }
